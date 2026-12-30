@@ -7,9 +7,9 @@ Helps YorkU students pick courses by combining **Visual Schedule Builder
 
 | Piece | Status |
 |---|---|
-| RateMyProfessors ratings lookup | Working - tested against the live API (`npm test`) |
-| VSB login flow (opens browser, waits for you to log into Passport York) | Working - tested live |
-| VSB course search / seat availability scraping | **Not implemented yet** - see below |
+| RateMyProfessors ratings lookup (multiple professors per run, with a sorted summary) | Working - tested against the live API (`npm test` and live runs) |
+| VSB login flow (opens browser, waits for you to log into Passport York) | Working - tested live, but not currently wired into `npm start` (see below) |
+| VSB course search / seat availability scraping, and "which courses is this professor teaching this semester" | **Not implemented yet** - see below |
 
 ### Why VSB scraping isn't done yet
 
@@ -26,11 +26,19 @@ clear `TODO`-style errors pointing back here.
 
 **To help finish this:** run `npm run inspect:vsb`. It opens a real
 browser, you log in and click through to wherever you'd normally search
-for a course and see its availability, and the tool snapshots the page
-structure (form fields, dropdown options, relevant element ids/classes)
-to `.vsb-inspector-output/` (gitignored - it may contain parts of a live
-session). Skim those files for anything private, then share them so
-`lib/vsb.js` can be filled in against the real page.
+for a course (or an instructor's name) and see results, and the tool
+snapshots the page structure (form fields, dropdown options, relevant
+element ids/classes) to `.vsb-inspector-output/` (gitignored - it may
+contain parts of a live session). Skim those files for anything
+private, then share them so `lib/vsb.js` can be filled in against the
+real page.
+
+Specifically still needed: a snapshot taken *after* searching a course
+code and generating a schedule (to see seat/section data), and a
+snapshot taken after typing a professor's name into the course search
+box (VSB's search field is labelled "Course Number, Title,
+Instructor..." - typing a name there is how "what is this professor
+teaching this semester" will eventually work).
 
 ## Setup
 
@@ -44,12 +52,14 @@ npm install
 npm start
 ```
 
-This opens a visible Chrome window, navigates to VSB, and waits for you
-to log in with your Passport York credentials (your password never
-touches this code - you type it directly into the real YorkU login
-page). Once logged in, it'll prompt you for a professor's name and
-print their RateMyProfessors rating. Course-availability scraping will
-be added here once `lib/vsb.js` is filled in (see above).
+Prompts you for a professor's name, prints their RateMyProfessors
+rating, then asks for another - repeat for as many professors as you
+want and press Enter on a blank prompt to finish. If you looked up more
+than one, it prints a summary sorted by rating. No browser opens for
+this yet; VSB integration (course availability, and which courses a
+professor teaches this semester) will be added back into this flow once
+`lib/vsb.js` is filled in (see above) - right now it would just add a
+multi-minute login wait for a feature that doesn't exist yet.
 
 ## Tests
 

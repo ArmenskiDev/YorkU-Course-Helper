@@ -1,6 +1,4 @@
-import puppeteer from "puppeteer";
 import { createInterface } from "node:readline/promises";
-import { openVsbAndWaitForLogin } from "./lib/vsb.js";
 import { getProfessorRating } from "./lib/rmp.js";
 
 function formatRating(rating) {
@@ -13,51 +11,63 @@ function formatRating(rating) {
         `\n${rating.firstName} ${rating.lastName} - ${rating.department}\n` +
         `  Average rating:     ${rating.avgRating}/5 (${rating.numRatings} rating${rating.numRatings === 1 ? "" : "s"})\n` +
         `  Average difficulty: ${rating.avgDifficulty}/5\n` +
-        `  Would take again:   ${takeAgain}`
+        `  Would take again:   ${takeAgain}\n`
     );
 }
 
+function printSummary(results) {
+    if (results.length < 2) return;
+    console.log("\n=== Summary (sorted by rating, highest first) ===");
+    [...results]
+        .sort((a, b) => b.avgRating - a.avgRating)
+        .forEach((r) => {
+            console.log(`${r.firstName} ${r.lastName} (${r.department}): ${r.avgRating}/5 - ${r.numRatings} rating(s)`);
+        });
+}
+
 async function main() {
-    console.log("YorkU Course Helper\n");
-
-    const browser = await puppeteer.launch({
-        headless: false,
-        defaultViewport: null,
-        args: ["--start-maximized"],
-    });
-    const page = await browser.newPage();
-
-    console.log("Opening the Visual Schedule Builder...");
-    console.log("Please log in with your Passport York credentials in the browser window.");
-
-    const { url, title } = await openVsbAndWaitForLogin(page, {
-        onWaiting: () => process.stdout.write("."),
-    });
-
-    console.log(`\n\nLogin detected! Now at: "${title}" (${url})`);
-    console.log(
-        "\nNote: automatic course-availability scraping isn't wired up yet - see the TODOs in lib/vsb.js.\n" +
-            "Run `npm run inspect:vsb` to help capture the real page structure so that can be built next.\n"
-    );
+    console.log("YorkU Course Helper");
+    console.log("Look up RateMyProfessors ratings for as many professors as you want, one at a time.\n");
 
     const rl = createInterface({ input: process.stdin, output: process.stdout });
+    const results = [];
+    let closed = false;
+    rl.on("close", () => {
+        closed = true;
+    });
 
-    const name = await rl.question(
-        "Enter a professor's name to look up their RateMyProfessors rating (or press Enter to skip): "
-    );
-    if (name.trim()) {
-        console.log(`Looking up "${name.trim()}" on RateMyProfessors...`);
-        try {
-            const rating = await getProfessorRating(name.trim());
-            console.log(rating ? formatRating(rating) : "No RateMyProfessors results found for that name.");
-        } catch (err) {
-            console.error("RateMyProfessors lookup failed:", err.message);
+    try {
+        while (!closed) {
+            const prompt = results.length
+                ? 'Enter another professor\'s name (or press Enter to finish): '
+                : "Enter a professor's name (or press Enter to skip): ";
+            const name = (await rl.question(prompt)).trim();
+            if (closed || !name) break;
+
+            console.log(`Looking up "${name}" on RateMyProfessors...`);
+            try {
+                const rating = await getProfessorRating(name);
+                if (rating) {
+                    console.log(formatRating(rating));
+                    results.push(rating);
+                } else {
+                    console.log("No RateMyProfessors results found for that name.\n");
+                }
+            } catch (err) {
+                console.error(`RateMyProfessors lookup failed: ${err.message}\n`);
+            }
         }
+    } finally {
+        rl.close();
     }
 
-    await rl.question("\nPress Enter to close the browser and exit.");
-    rl.close();
-    await browser.close();
+    printSummary(results);
+
+    console.log(
+        "\nNote: showing which courses a professor is teaching this semester needs VSB course-search scraping, " +
+            "which isn't wired up yet (it requires a real YorkU login to even see that page). " +
+            "See README.md / lib/vsb.js for how to help finish that."
+    );
 }
 
 main().catch((err) => {
