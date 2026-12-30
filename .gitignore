@@ -1,0 +1,7 @@
+node_modules/
+.env
+*.log
+npm-debug.log*
+
+# Output from the VSB DOM inspector tool - may contain session/page data, never commit
+.vsb-inspector-output/
