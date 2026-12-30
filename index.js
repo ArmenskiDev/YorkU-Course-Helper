@@ -15,6 +15,18 @@ function formatRating(rating) {
     );
 }
 
+function formatSuggestions(suggestions) {
+    const lines = suggestions.map(
+        (s) => `  - ${s.firstName} ${s.lastName} (${s.department}) - ${s.avgRating}/5, ${s.numRatings} rating(s)`
+    );
+    return (
+        "No exact name match. RMP's search is fuzzy, so it also turned up people who just share a name fragment " +
+        "- not auto-picking one of these to avoid showing you the wrong professor's rating:\n" +
+        lines.join("\n") +
+        "\nIf one of these is who you meant, search their full name exactly as shown above.\n"
+    );
+}
+
 function printSummary(results) {
     if (results.length < 2) return;
     console.log("\n=== Summary (sorted by rating, highest first) ===");
@@ -46,10 +58,12 @@ async function main() {
 
             console.log(`Looking up "${name}" on RateMyProfessors...`);
             try {
-                const rating = await getProfessorRating(name);
-                if (rating) {
-                    console.log(formatRating(rating));
-                    results.push(rating);
+                const { match, suggestions } = await getProfessorRating(name);
+                if (match) {
+                    console.log(formatRating(match));
+                    results.push(match);
+                } else if (suggestions.length > 0) {
+                    console.log(formatSuggestions(suggestions));
                 } else {
                     console.log("No RateMyProfessors results found for that name.\n");
                 }
