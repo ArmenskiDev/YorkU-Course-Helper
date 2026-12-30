@@ -1,7 +1,12 @@
 # YorkU Course Helper
 
-Helps YorkU students pick courses by combining **Visual Schedule Builder
-(VSB) availability** with **RateMyProfessors ratings** in one place.
+A command-line tool for YorkU students planning their schedule. Right
+now it looks up **RateMyProfessors ratings for multiple professors in
+one run** (with a sorted summary at the end) so you're not tab-switching
+between RMP and your course list. The end goal is to fold in **Visual
+Schedule Builder (VSB) course availability and "what is this professor
+teaching this semester"** too, so ratings and real-time seat data live
+in one place - that part is in progress (see below).
 
 ## Current status
 

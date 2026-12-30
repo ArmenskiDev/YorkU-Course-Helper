@@ -1,7 +1,7 @@
 {
   "name": "yorku-course-helper",
   "version": "0.1.0",
-  "description": "Streamlines picking YorkU courses by combining Visual Schedule Builder availability with RateMyProfessors ratings.",
+  "description": "CLI tool for YorkU students: look up RateMyProfessors ratings for multiple professors at once, with Visual Schedule Builder course-availability and instructor lookups in progress.",
   "type": "module",
   "main": "index.js",
   "scripts": {
